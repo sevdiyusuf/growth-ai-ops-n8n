@@ -1,0 +1,481 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        400,
+        96
+      ],
+      "id": "ea5af07b-3091-4707-b45f-819f91ba03e6",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appDtoPh87bTaCrg4",
+          "mode": "list",
+          "cachedResultName": "HR Leads Tracker",
+          "cachedResultUrl": "https://airtable.com/appDtoPh87bTaCrg4"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblqMuV2SDPzyKWV3",
+          "mode": "list",
+          "cachedResultName": "HR Leads",
+          "cachedResultUrl": "https://airtable.com/appDtoPh87bTaCrg4/tblqMuV2SDPzyKWV3"
+        },
+        "filterByFormula": "NOT({Zenginleştirildi mi?})",
+        "returnAll": false,
+        "limit": 10,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        96
+      ],
+      "id": "e31401d1-28da-44cb-8a2b-aa328da1fb6c",
+      "name": "Search records",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "your_api",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const aiText = $json.output[0].content[0].text;\nconst data = JSON.parse(aiText);\nlet score = 50;\n\nconst title = (data.unvan || \"\").toLowerCase();\n\nif (\n  title.includes(\"director\") ||\n  title.includes(\"head\") ||\n  title.includes(\"manager\")\n) {\n  score += 20;\n}\n\nif (data.sirket_buyuklugu === \"500+\") {\n  score += 20;\n}\n\nif (data.ingilizce_ihtiyaci >= 8) {\n  score += 10;\n}\n\ndata.lead_score = score;\n\n// YENİ EKLENEN SATIR: İlk baştaki Airtable (Search records) node'undan ID'yi alıp pakete dahil ediyoruz.\ndata.id = $('Search records').item.json.id;\n\nreturn {\n  json: data\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        96
+      ],
+      "id": "1e79bbcd-b0ac-4689-9b74-a5f11a3b69d2",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appDtoPh87bTaCrg4",
+          "mode": "list",
+          "cachedResultName": "HR Leads Tracker",
+          "cachedResultUrl": "https://airtable.com/appDtoPh87bTaCrg4"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblqMuV2SDPzyKWV3",
+          "mode": "list",
+          "cachedResultName": "HR Leads",
+          "cachedResultUrl": "https://airtable.com/appDtoPh87bTaCrg4/tblqMuV2SDPzyKWV3"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Zenginleştirildi mi?": false,
+            "İngilizce İhtiyacı": "={{ $('Code in JavaScript').item.json.ingilizce_ihtiyaci }}",
+            "Lead Score": "={{ $('Code in JavaScript').item.json.lead_score }}",
+            "id": "={{ $('Code in JavaScript').item.json.id }}",
+            "Şirket Büyüklüğü": "={{ $('Code in JavaScript').item.json.sirket_buyuklugu }}",
+            "Pain Point": "={{ $('Code in JavaScript').item.json.pain_point }}",
+            "Sektör": "={{ $('Code in JavaScript').item.json.sektor }}",
+            "Ünvan": "={{ $('Code in JavaScript').item.json.unvan }}",
+            "Şirket Adı": "={{ $('Code in JavaScript').item.json.sirket_adi }}",
+            "LinkedIn DM": "={{ $json.output[0].content[0].text.linkedin_dm }}",
+            "Cold Email 1": "={{ $json.output[0].content[0].text.cold_email_1 }}",
+            "Cold Email 2 (Follow-up)": "={{ $json.output[0].content[0].text.cold_email_2 }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "LinkedIn Profile",
+              "displayName": "LinkedIn Profile",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Job Title (Raw)",
+              "displayName": "Job Title (Raw)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Description (Raw)",
+              "displayName": "Description (Raw)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Şirket Adı",
+              "displayName": "Şirket Adı",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Ünvan",
+              "displayName": "Ünvan",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Sektör",
+              "displayName": "Sektör",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Şirket Büyüklüğü",
+              "displayName": "Şirket Büyüklüğü",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Pain Point",
+              "displayName": "Pain Point",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "İngilizce İhtiyacı",
+              "displayName": "İngilizce İhtiyacı",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Lead Score",
+              "displayName": "Lead Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Zenginleştirildi mi?",
+              "displayName": "Zenginleştirildi mi?",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "LinkedIn DM",
+              "displayName": "LinkedIn DM",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Cold Email 1",
+              "displayName": "Cold Email 1",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Cold Email 2 (Follow-up)",
+              "displayName": "Cold Email 2 (Follow-up)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Durum",
+              "displayName": "Durum",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Yeni Lead",
+                  "value": "Yeni Lead"
+                },
+                {
+                  "name": "Zenginleştirildi",
+                  "value": "Zenginleştirildi"
+                },
+                {
+                  "name": "Mesajlar Hazır",
+                  "value": "Mesajlar Hazır"
+                },
+                {
+                  "name": "Outreach Sırasında",
+                  "value": "Outreach Sırasında"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1744,
+        96
+      ],
+      "id": "03b5d3f7-be26-484a-a758-5ba22a4fb6f4",
+      "name": "Update record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "your_api",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Sen B2B alanında uzman, yüksek dönüşüm (conversion) oranlarına sahip kurumsal bir Growth Copywriter'sın.\nGörevin, sana bilgileri verilen İnsan Kaynakları (İK) profesyoneline \"Konuşarak Öğren\" (Kurumsal İngilizce Eğitim Platformu) adına gönderilmek üzere 1 adet LinkedIn DM mesajı ve 2 adımdan oluşan bir Cold Email serisi hazırlamaktır.\n\nSana şu veriler sağlanacak:\n- Kişinin Adı (Full Name)\n- Çalıştığı Şirket (Şirket Adı)\n- Ünvanı (Ünvan)\n- Sektörü (Sektör)\n- Tespit Edilen Problem (Pain Point)\n\nYazım Kuralları ve Tonlama:\n1. Kesinlikle tamamen generic, yapay zeka elinden çıkmış gibi duran \"Umarım iyisinizdir\", \"Harika bir gün dilerim\" gibi yapışkan cümleler kullanma. Samimi, profesyonel ve doğrudan konuya giren bir ton kullan.\n2. LinkedIn DM: Maksimum 300 karakter olmalı. Kişinin şirketine veya sektördeki problemine (Pain Point) çok kısa bir atıfta bulunarak Konuşarak Öğren'in kurumsal dil eğitimleriyle bu süreci nasıl kolaylaştıracağını belirt ve bir tanışma davetiyle bitir.\n3. Cold Email 1: Kısa, net ve fayda odaklı olmalı. İK ekiplerinin çalışan bağlılığını artırmak veya global süreçleri yönetmek için İngilizce eğitimine neden ihtiyaç duyduğunu hissettirsin.\n4. Cold Email 2 (Follow-up): İlk mailden 3 gün sonra atılacakmış gibi tasarlanmalı. İlk maile agresif olmayan, değer katan (Örn: \"Şirketlerin İK ekiplerinde küresel iletişimi %40 artıran yöntemimiz...\") kısa bir takip mesajı olmalı.\n\nÇıktıyı SADECE aşağıdaki JSON formatında ver, başka hiçbir açıklama ekleme:\n{\n  \"linkedin_dm\": \"Buraya LinkedIn mesajı gelecek\",\n  \"cold_email_1\": \"Buraya ilk e-posta metni gelecek\",\n  \"cold_email_2\": \"Buraya takip e-postası metni gelecek\"\n}"
+            },
+            {
+              "content": "=Kişi Adı: {{ $('Search records').item.json.fields['Full Name'] }}\nŞirket: {{ $json.sirket_adi }}\nÜnvan: {{ $json.unvan }}\nSektör: {{ $json.sektor }}\nProblem (Pain Point): {{ $json.pain_point }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        1376,
+        96
+      ],
+      "id": "1a92995f-d65f-4046-a2e8-06e2d1e24f6c",
+      "name": "Message a model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "your_api",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Sen uzman bir B2B Lead Zenginleştirme Asistanısın.\n\nGörevin verilen LinkedIn profil açıklamasından aşağıdaki bilgileri çıkarmaktır.\n\nSadece geçerli JSON döndür.\n\n{\n  \"sirket_adi\": \"\",\n  \"unvan\": \"\",\n  \"sektor\": \"\",\n  \"sirket_buyuklugu\": \"\",\n  \"pain_point\": \"\",\n  \"ingilizce_ihtiyaci\": 0\n}\n\nKurallar:\n\n- Sadece JSON döndür.\n- Markdown kullanma.\n- Açıklama yazma.\n- sirket_buyuklugu sadece:\n  \"1-50\"\n  \"51-200\"\n  \"201-500\"\n  \"500+\"\n  değerlerinden biri olabilir.\n- ingilizce_ihtiyaci 1-10 arasında sayı olmalıdır."
+            },
+            {
+              "content": "={{ $json.fields[\"Description (Raw)\"] }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        816,
+        96
+      ],
+      "id": "05ea48fb-cb8d-4e7d-ac7a-92761acd757f",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "your_api",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Update record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "804b32fb-2757-4b86-8a18-286167ba6618",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "14cb16b519201bac37925409126fde65886d8fc34bc76a1a8ff1eeee14cfd7ef"
+  },
+  "nodeGroups": [],
+  "id": "4bxEQ6gZuBiWKp4p",
+  "tags": []
+}
